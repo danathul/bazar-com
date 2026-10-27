@@ -1,0 +1,44 @@
+
+name: bazar-lab1-mk
+
+services:
+  catalog:
+    build:
+      context: .
+      args:
+        SERVICE: catalog
+    environment:
+      DB_PATH: /data/catalog.db
+    volumes:
+      - catalog_data:/data
+
+  order:
+    build:
+      context: .
+      args:
+        SERVICE: order
+    environment:
+      CATALOG_URL: http://catalog:5001
+      DB_PATH: /data/orders.db
+    volumes:
+      - order_data:/data
+    depends_on:
+      - catalog
+
+  frontend:
+    build:
+      context: .
+      args:
+        SERVICE: frontend
+    environment:
+      CATALOG_URL: http://catalog:5001
+      ORDER_URL: http://order:5002
+    ports:
+      - "127.0.0.1:5100:5000"
+    depends_on:
+      - catalog
+      - order
+
+volumes:
+  catalog_data:
+  order_data:
