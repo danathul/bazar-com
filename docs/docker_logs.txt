@@ -1,0 +1,77 @@
+﻿order-1     |  * Serving Flask app 'app'
+order-1     |  * Debug mode: off
+frontend-1  |  * Serving Flask app 'app'
+frontend-1  |  * Debug mode: off
+frontend-1  | [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+frontend-1  |  * Running on all addresses (0.0.0.0)
+frontend-1  |  * Running on http://127.0.0.1:5000
+frontend-1  |  * Running on http://172.21.0.4:5000
+frontend-1  | [33mPress CTRL+C to quit[0m
+frontend-1  | Frontend: getting info for 2
+frontend-1  | 172.21.0.1 - - [27/Oct/2026 18:23:55] "GET /info/2?utm_source=chatgpt.com HTTP/1.1" 200 -
+frontend-1  | 172.21.0.1 - - [27/Oct/2026 18:23:55] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+frontend-1  | Frontend: getting info for 2
+frontend-1  | 172.21.0.1 - - [27/Oct/2026 18:24:49] "GET /info/2?utm_source=chatgpt.com HTTP/1.1" 200 -
+frontend-1  | Frontend: searching for distributed systems
+frontend-1  | 172.21.0.1 - - [27/Oct/2026 18:25:09] "GET /search/distributed%20systems?utm_source=chatgpt.com HTTP/1.1" 200 -
+frontend-1  | Frontend: purchasing book 2
+frontend-1  | 172.21.0.1 - - [27/Oct/2026 18:25:49] "POST /purchase/2 HTTP/1.1" 200 -
+frontend-1  | Frontend: getting info for 2
+frontend-1  | 172.21.0.1 - - [27/Oct/2026 18:25:55] "GET /info/2?utm_source=chatgpt.com HTTP/1.1" 200 -
+frontend-1  | Frontend: purchasing book 2
+frontend-1  | Frontend: purchasing book 2
+frontend-1  | Frontend: purchasing book 2
+frontend-1  | Frontend: purchasing book 2
+catalog-1   |  * Serving Flask app 'app'
+frontend-1  | Frontend: purchasing book 2
+frontend-1  | Frontend: purchasing book 2
+frontend-1  | 172.21.0.1 - - [27/Oct/2026 18:28:08] "POST /purchase/2 HTTP/1.1" 200 -
+frontend-1  | 172.21.0.1 - - [27/Oct/2026 18:28:08] "POST /purchase/2 HTTP/1.1" 200 -
+frontend-1  | 172.21.0.1 - - [27/Oct/2026 18:28:08] "POST /purchase/2 HTTP/1.1" 200 -
+frontend-1  | 172.21.0.1 - - [27/Oct/2026 18:28:08] "[31m[1mPOST /purchase/2 HTTP/1.1[0m" 409 -
+frontend-1  | 172.21.0.1 - - [27/Oct/2026 18:28:08] "[31m[1mPOST /purchase/2 HTTP/1.1[0m" 409 -
+order-1     | [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+frontend-1  | 172.21.0.1 - - [27/Oct/2026 18:28:08] "POST /purchase/2 HTTP/1.1" 200 -
+order-1     |  * Running on all addresses (0.0.0.0)
+frontend-1  | Frontend: getting info for 2
+order-1     |  * Running on http://127.0.0.1:5002
+frontend-1  | 172.21.0.1 - - [27/Oct/2026 18:28:08] "GET /info/2 HTTP/1.1" 200 -
+order-1     |  * Running on http://172.21.0.3:5002
+order-1     | [33mPress CTRL+C to quit[0m
+order-1     | bought book RPCs for Noobs
+catalog-1   |  * Debug mode: off
+order-1     | 172.21.0.4 - - [27/Oct/2026 18:25:49] "POST /purchase/2 HTTP/1.1" 200 -
+catalog-1   | [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+order-1     | bought book RPCs for Noobs
+catalog-1   |  * Running on all addresses (0.0.0.0)
+order-1     | 172.21.0.4 - - [27/Oct/2026 18:28:08] "POST /purchase/2 HTTP/1.1" 200 -
+order-1     | bought book RPCs for Noobs
+order-1     | 172.21.0.4 - - [27/Oct/2026 18:28:08] "POST /purchase/2 HTTP/1.1" 200 -
+catalog-1   |  * Running on http://127.0.0.1:5001
+catalog-1   |  * Running on http://172.21.0.2:5001
+catalog-1   | [33mPress CTRL+C to quit[0m
+order-1     | bought book RPCs for Noobs
+catalog-1   | 172.21.0.4 - - [27/Oct/2026 18:23:55] "GET /info/2 HTTP/1.1" 200 -
+order-1     | 172.21.0.4 - - [27/Oct/2026 18:28:08] "POST /purchase/2 HTTP/1.1" 200 -
+catalog-1   | 172.21.0.4 - - [27/Oct/2026 18:24:49] "GET /info/2 HTTP/1.1" 200 -
+catalog-1   | 172.21.0.4 - - [27/Oct/2026 18:25:09] "GET /search/distributed%20systems HTTP/1.1" 200 -
+catalog-1   | 172.21.0.3 - - [27/Oct/2026 18:25:49] "GET /info/2 HTTP/1.1" 200 -
+order-1     | 172.21.0.4 - - [27/Oct/2026 18:28:08] "[31m[1mPOST /purchase/2 HTTP/1.1[0m" 409 -
+catalog-1   | 172.21.0.3 - - [27/Oct/2026 18:25:49] "PATCH /update/2 HTTP/1.1" 200 -
+order-1     | 172.21.0.4 - - [27/Oct/2026 18:28:08] "[31m[1mPOST /purchase/2 HTTP/1.1[0m" 409 -
+catalog-1   | 172.21.0.4 - - [27/Oct/2026 18:25:55] "GET /info/2 HTTP/1.1" 200 -
+order-1     | bought book RPCs for Noobs
+catalog-1   | 172.21.0.3 - - [27/Oct/2026 18:28:08] "GET /info/2 HTTP/1.1" 200 -
+catalog-1   | 172.21.0.3 - - [27/Oct/2026 18:28:08] "GET /info/2 HTTP/1.1" 200 -
+order-1     | 172.21.0.4 - - [27/Oct/2026 18:28:08] "POST /purchase/2 HTTP/1.1" 200 -
+catalog-1   | 172.21.0.3 - - [27/Oct/2026 18:28:08] "GET /info/2 HTTP/1.1" 200 -
+catalog-1   | 172.21.0.3 - - [27/Oct/2026 18:28:08] "PATCH /update/2 HTTP/1.1" 200 -
+catalog-1   | 172.21.0.3 - - [27/Oct/2026 18:28:08] "GET /info/2 HTTP/1.1" 200 -
+catalog-1   | 172.21.0.3 - - [27/Oct/2026 18:28:08] "GET /info/2 HTTP/1.1" 200 -
+catalog-1   | 172.21.0.3 - - [27/Oct/2026 18:28:08] "GET /info/2 HTTP/1.1" 200 -
+catalog-1   | 172.21.0.3 - - [27/Oct/2026 18:28:08] "PATCH /update/2 HTTP/1.1" 200 -
+catalog-1   | 172.21.0.3 - - [27/Oct/2026 18:28:08] "PATCH /update/2 HTTP/1.1" 200 -
+catalog-1   | 172.21.0.3 - - [27/Oct/2026 18:28:08] "PATCH /update/2 HTTP/1.1" 200 -
+catalog-1   | 172.21.0.3 - - [27/Oct/2026 18:28:08] "[31m[1mPATCH /update/2 HTTP/1.1[0m" 409 -
+catalog-1   | 172.21.0.3 - - [27/Oct/2026 18:28:08] "[31m[1mPATCH /update/2 HTTP/1.1[0m" 409 -
+catalog-1   | 172.21.0.4 - - [27/Oct/2026 18:28:08] "GET /info/2 HTTP/1.1" 200 -
