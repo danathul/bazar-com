@@ -1,0 +1,22 @@
+Bazar.com - Lab 1 Test Results
+
+Docker Services:
+Frontend: Port 5100
+Catalog: Port 5001 (internal)
+Order: Port 5002 (internal)
+
+Functional Tests:
+Search: Passed
+Info: Passed
+Purchase: Passed
+Stock Update: Passed
+
+Concurrent Purchase Test:
+Initial Stock: 4
+Concurrent Requests: 6
+Successful Purchases: 4
+Rejected Purchases: 2
+Final Stock: 0
+
+Database Verification:
+Total Recorded Orders: 5
