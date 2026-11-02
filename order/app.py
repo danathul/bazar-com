@@ -70,17 +70,33 @@ def purchase(item_id):
             return jsonify({"error": "Update failed"}), 502
 
         # Step 4: Save the order
-        conn = sqlite3.connect(DB)
-
         try:
-            cursor = conn.execute(
-                "INSERT INTO orders (book_id, title) VALUES (?, ?)",
-                (item_id, book["title"])
-            )
-            conn.commit()
-            order_id = cursor.lastrowid
-        finally:
-            conn.close()
+            with sqlite3.connect(DB) as conn:
+                cursor = conn.execute(
+                    "INSERT INTO orders (book_id, title) VALUES (?, ?)",
+                    (item_id, book["title"])
+                )
+                order_id = cursor.lastrowid
+
+        except sqlite3.Error:
+            # Restore inventory if saving the order fails
+            try:
+                restore = requests.patch(
+                    f"{CATALOG_URL}/update/{item_id}",
+                    json={"quantity_change": 1},
+                    timeout=5
+                )
+                restore.raise_for_status()
+            except requests.RequestException:
+                app.logger.exception(
+                    "Inventory restoration failed for book %s",
+                    item_id
+                )
+
+            return jsonify({
+                "error": "Order could not be saved"
+            }), 500
+
 
         # Step 5: Print success message
         print(f"bought book {book['title']}", flush=True)
