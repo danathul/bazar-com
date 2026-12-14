@@ -1,0 +1,15 @@
+GET /info/5 200 MISS http://127.0.0.1:18601 {'id': 5, 'price': 35.0, 'quantity': 20, 'title': 'How to finish Project 3 on time'}
+GET /info/5 200 HIT  {'id': 5, 'price': 35.0, 'quantity': 20, 'title': 'How to finish Project 3 on time'}
+POST /purchase/5 200  http://127.0.0.1:18603 {'book': 'How to finish Project 3 on time', 'message': 'Purchase successful', 'order_id': 4265323799231970443, 'remaining_stock': 19}
+GET /info/5 200 MISS http://127.0.0.1:18602 {'id': 5, 'price': 35.0, 'quantity': 19, 'title': 'How to finish Project 3 on time'}
+GET /info/5 200 HIT  {'id': 5, 'price': 35.0, 'quantity': 19, 'title': 'How to finish Project 3 on time'}
+PATCH /update/5 200  http://127.0.0.1:18601 {'id': 5, 'message': 'Book updated successfully', 'price': 35.0, 'quantity': 20}
+GET /info/5 200 MISS http://127.0.0.1:18602 {'id': 5, 'price': 35.0, 'quantity': 20, 'title': 'How to finish Project 3 on time'}
+POST /purchase/5 200  http://127.0.0.1:18604 {'book': 'How to finish Project 3 on time', 'message': 'Purchase successful', 'order_id': 3722830929812149882, 'remaining_stock': 19}
+GET /info/5 200 MISS http://127.0.0.1:18601 {'id': 5, 'price': 35.0, 'quantity': 19, 'title': 'How to finish Project 3 on time'}
+GET /info/5 200 HIT  {'id': 5, 'price': 35.0, 'quantity': 19, 'title': 'How to finish Project 3 on time'}
+PATCH /update/5 200  http://127.0.0.1:18602 {'id': 5, 'message': 'Book updated successfully', 'price': 35.0, 'quantity': 20}
+GET /info/5 200 MISS http://127.0.0.1:18601 {'id': 5, 'price': 35.0, 'quantity': 20, 'title': 'How to finish Project 3 on time'}
+GET /search/distributed%20systems 200  http://127.0.0.1:18602 [{'id': 1, 'title': 'How to get a good grade in DOS in 40 minutes a day'}, {'id': 2, 'title': 'RPCs for Noobs'}, {'id': 5, 'title': 'How to finish Project 3 on time'}]
+GET /search/distributed%20systems 200  http://127.0.0.1:18601 [{'id': 1, 'title': 'How to get a good grade in DOS in 40 minutes a day'}, {'id': 2, 'title': 'RPCs for Noobs'}, {'id': 5, 'title': 'How to finish Project 3 on time'}]
+PASS - cache, purchases, restocking and round-robin

@@ -1,0 +1,20 @@
+Cache=0
+('http://127.0.0.1:18501', {'id': 5, 'price': 35.0, 'quantity': 20, 'title': 'How to finish Project 3 on time'})
+('http://127.0.0.1:18502', {'id': 6, 'price': 25.0, 'quantity': 15, 'title': 'Why theory classes are so hard.'})
+('http://127.0.0.1:18501', {'id': 7, 'price': 18.0, 'quantity': 10, 'title': 'Spring in the Pioneer Valley'})
+('http://127.0.0.1:18503', {'book': 'How to finish Project 3 on time', 'message': 'Purchase successful', 'order_id': 1347570897897884722, 'remaining_stock': 19}, 'OFF', {'id': 5, 'price': 35.0, 'quantity': 19, 'title': 'How to finish Project 3 on time'})
+('http://127.0.0.1:18504', {'book': 'How to finish Project 3 on time', 'message': 'Purchase successful', 'order_id': 4073566507510647785, 'remaining_stock': 19}, 'OFF', {'id': 5, 'price': 36.0, 'quantity': 19, 'title': 'How to finish Project 3 on time'})
+PASS: 20 buy/restock cycles, 10 concurrent sales + 4 conflicts, identical catalog and order pairs.
+Cache=1
+('http://127.0.0.1:18501', {'id': 5, 'price': 35.0, 'quantity': 20, 'title': 'How to finish Project 3 on time'})
+('http://127.0.0.1:18502', {'id': 6, 'price': 25.0, 'quantity': 15, 'title': 'Why theory classes are so hard.'})
+('http://127.0.0.1:18501', {'id': 7, 'price': 18.0, 'quantity': 10, 'title': 'Spring in the Pioneer Valley'})
+('http://127.0.0.1:18503', {'book': 'How to finish Project 3 on time', 'message': 'Purchase successful', 'order_id': 3494901971212010415, 'remaining_stock': 19}, 'MISS', {'id': 5, 'price': 35.0, 'quantity': 19, 'title': 'How to finish Project 3 on time'})
+('http://127.0.0.1:18504', {'book': 'How to finish Project 3 on time', 'message': 'Purchase successful', 'order_id': 1325489110299055347, 'remaining_stock': 19}, 'MISS', {'id': 5, 'price': 36.0, 'quantity': 19, 'title': 'How to finish Project 3 on time'})
+PASS: 20 buy/restock cycles, 10 concurrent sales + 4 conflicts, identical catalog and order pairs.
+query OFF / ON ms [37.915, 13.614]
+buy OFF / ON ms [160.024, 168.403]
+after buy OFF / ON ms [37.657, 38.007]
+update OFF / ON ms [94.898, 92.303]
+after update OFF / ON ms [38.866, 35.001]
+invalidate OFF / ON ms [18.146, 17.26]
