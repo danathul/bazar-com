@@ -1,0 +1,26 @@
+Docker Desktop verification | isolated project bazarverify1212, host port 15100. Default compose.yaml uses 5100. Performance table measured separately on Windows.
+catalog1 running
+catalog2 running
+frontend running
+order1 running
+order2 running
+GET /info/5 200 MISS http://catalog2:5001 {'id': 5, 'price': 35.0, 'quantity': 20, 'title': 'How to finish Project 3 on time'}
+GET /info/5 200 HIT  {'id': 5, 'price': 35.0, 'quantity': 20, 'title': 'How to finish Project 3 on time'}
+POST /purchase/5 200  http://order1:5002 {'book': 'How to finish Project 3 on time', 'message': 'Purchase successful', 'order_id': 2029079158209300915, 'remaining_stock': 19}
+GET /info/5 200 MISS http://catalog1:5001 {'id': 5, 'price': 35.0, 'quantity': 19, 'title': 'How to finish Project 3 on time'}
+GET /info/5 200 HIT  {'id': 5, 'price': 35.0, 'quantity': 19, 'title': 'How to finish Project 3 on time'}
+PATCH /update/5 200  http://catalog2:5001 {'id': 5, 'message': 'Book updated successfully', 'price': 35.0, 'quantity': 20}
+GET /info/5 200 MISS http://catalog1:5001 {'id': 5, 'price': 35.0, 'quantity': 20, 'title': 'How to finish Project 3 on time'}
+POST /purchase/5 200  http://order2:5002 {'book': 'How to finish Project 3 on time', 'message': 'Purchase successful', 'order_id': 3145621604456788431, 'remaining_stock': 19}
+GET /info/5 200 MISS http://catalog2:5001 {'id': 5, 'price': 35.0, 'quantity': 19, 'title': 'How to finish Project 3 on time'}
+GET /info/5 200 HIT  {'id': 5, 'price': 35.0, 'quantity': 19, 'title': 'How to finish Project 3 on time'}
+PATCH /update/5 200  http://catalog1:5001 {'id': 5, 'message': 'Book updated successfully', 'price': 35.0, 'quantity': 20}
+GET /info/5 200 MISS http://catalog2:5001 {'id': 5, 'price': 35.0, 'quantity': 20, 'title': 'How to finish Project 3 on time'}
+GET /search/distributed%20systems 200  http://catalog1:5001 [{'id': 1, 'title': 'How to get a good grade in DOS in 40 minutes a day'}, {'id': 2, 'title': 'RPCs for Noobs'}, {'id': 5, 'title': 'How to finish Project 3 on time'}]
+GET /search/distributed%20systems 200  http://catalog2:5001 [{'id': 1, 'title': 'How to get a good grade in DOS in 40 minutes a day'}, {'id': 2, 'title': 'RPCs for Noobs'}, {'id': 5, 'title': 'How to finish Project 3 on time'}]
+PASS - cache, purchases, restocking and round-robin
+
+PASS: matching books rows in both containers
+[(1, 'How to get a good grade in DOS in 40 minutes a day', 'distributed systems', 40.0, 10), (2, 'RPCs for Noobs', 'distributed systems', 50.0, 5), (3, 'Xen and the Art of Surviving Undergraduate School', 'undergraduate school', 30.0, 8), (4, 'Cooking for the Impatient Undergrad', 'undergraduate school', 20.0, 12), (5, 'How to finish Project 3 on time', 'distributed systems', 35.0, 20), (6, 'Why theory classes are so hard.', 'undergraduate school', 25.0, 15), (7, 'Spring in the Pioneer Valley', 'travel', 18.0, 10)]
+PASS: matching orders rows in both containers
+[(2029079158209300915, 5, 'How to finish Project 3 on time', '2026-12-12 16:31:14'), (3145621604456788431, 5, 'How to finish Project 3 on time', '2026-12-12 16:31:14')]
