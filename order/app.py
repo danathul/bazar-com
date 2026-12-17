@@ -1,5 +1,6 @@
+import secrets
 
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
 import requests
 import sqlite3
 import os
@@ -23,7 +24,7 @@ def init_db():
 
     conn.execute("""
         CREATE TABLE IF NOT EXISTS orders (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            id INTEGER PRIMARY KEY,
             book_id INTEGER,
             title TEXT,
             created_at TEXT DEFAULT CURRENT_TIMESTAMP
@@ -32,6 +33,14 @@ def init_db():
 
     conn.commit()
     conn.close()
+
+
+# Both replicas store the same ID and timestamp.
+@app.put("/replicate")
+def replicate():
+    with sqlite3.connect(DB) as db:
+        db.execute("INSERT INTO orders VALUES (?, ?, ?, ?)", request.get_json())
+    return {}
 
 
 # Purchase a book
@@ -60,7 +69,7 @@ def purchase(item_id):
         update = requests.patch(
             f"{CATALOG_URL}/update/{item_id}",
             json={"quantity_change": -1},
-            timeout=5
+            timeout=9
         )
 
         if update.status_code == 409:
@@ -69,16 +78,16 @@ def purchase(item_id):
         if update.status_code != 200:
             return jsonify({"error": "Update failed"}), 502
 
-        # Step 4: Save the order
+        # Stage the local insert before contacting the peer. A failed
+        # insert must restore stock without creating a remote order.
         try:
             with sqlite3.connect(DB) as conn:
-                cursor = conn.execute(
-                    "INSERT INTO orders (book_id, title) VALUES (?, ?)",
-                    (item_id, book["title"])
-                )
-                order_id = cursor.lastrowid
-
-        except sqlite3.Error:
+                order_id = secrets.randbits(62) + 1
+                stamp = conn.execute("SELECT CURRENT_TIMESTAMP").fetchone()[0]
+                row = [order_id, item_id, book["title"], stamp]
+                conn.execute("INSERT INTO orders VALUES (?, ?, ?, ?)", row)
+                requests.put(os.environ["PEER"] + "/replicate", json=row, timeout=4).raise_for_status()
+        except (sqlite3.Error, requests.RequestException):
             # Restore inventory if saving the order fails
             try:
                 restore = requests.patch(
@@ -110,12 +119,10 @@ def purchase(item_id):
 
     except requests.RequestException:
         return jsonify({
-            "error": "Catalog service unavailable"
+            "error": "Backend synchronization failed"
         }), 503
 
 
-# Initialize database when the application starts
-init_db()
-
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5002, threaded=True)
+    init_db()
+    app.run(host=os.getenv("HOST","127.0.0.1"), port=int(os.getenv("PORT",5002)), threaded=True)
