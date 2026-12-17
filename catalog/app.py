@@ -1,3 +1,4 @@
+import requests, math
 
 from flask import Flask, jsonify, request
 import sqlite3
@@ -33,7 +34,10 @@ def init_db():
         (3, "Xen and the Art of Surviving Undergraduate School",
          "undergraduate school", 30, 8),
         (4, "Cooking for the Impatient Undergrad",
-         "undergraduate school", 20, 12)
+         "undergraduate school", 20, 12),
+        (5, "How to finish Project 3 on time", "distributed systems", 35, 20),
+        (6, "Why theory classes are so hard.", "undergraduate school", 25, 15),
+        (7, "Spring in the Pioneer Valley", "travel", 18, 10)
     ]
 
     conn.executemany(
@@ -66,7 +70,7 @@ def info(item_id):
     conn.row_factory = sqlite3.Row
 
     row = conn.execute(
-        "SELECT title, quantity, price FROM books WHERE id = ?",
+        "SELECT id, title, quantity, price FROM books WHERE id = ?",
         (item_id,)
     ).fetchone()
 
@@ -76,6 +80,18 @@ def info(item_id):
         return jsonify({"error": "Book not found"}), 404
 
     return jsonify(dict(row))
+
+# Only the coordinating replica initiates replication.
+@app.put("/replicate/<int:i>")
+def replicate(i):
+    data = request.get_json()
+    with sqlite3.connect(DB) as db:
+        row = db.execute("UPDATE books SET price=?, quantity=? WHERE id=?",
+                         (data["price"], data["quantity"], i))
+        if row.rowcount != 1:
+            return {"error": "Missing replica row"}, 409
+    return {}
+
 
 @app.patch("/update/<int:item_id>")
 def update(item_id):
@@ -96,7 +112,7 @@ def update(item_id):
     if "price" in data and (
         isinstance(price, bool)
         or not isinstance(price, (int, float))
-        or price < 0
+        or price < 0 or not math.isfinite(price)
     ):
         return jsonify({"error": "Invalid price"}), 400
 
@@ -123,6 +139,16 @@ def update(item_id):
 
         new_price = price if "price" in data else book["price"]
 
+        # Evict before either database is modified. Send absolute values
+        # so applying a replication message twice cannot double-decrement.
+        try:
+            requests.post(os.environ["FRONT"] + f"/invalidate/{item_id}", timeout=3).raise_for_status()
+            requests.put(os.environ["PEER"] + f"/replicate/{item_id}",
+                         json={"quantity": new_quantity, "price": new_price},
+                         timeout=4).raise_for_status()
+        except requests.RequestException:
+            return {"error": "Synchronization failed"}, 503
+
         conn.execute(
             "UPDATE books SET price = ?, quantity = ? WHERE id = ?",
             (new_price, new_quantity, item_id)
@@ -143,4 +169,4 @@ def update(item_id):
 
 if __name__ == "__main__":
     init_db()
-    app.run(host="0.0.0.0", port=5001, threaded=True)
+    app.run(host=os.getenv("HOST","127.0.0.1"), port=int(os.getenv("PORT",5001)), threaded=True)
