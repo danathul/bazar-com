@@ -1,44 +1,44 @@
-
-name: bazar-lab1-mk
-
+name: bazar-lab2
 services:
-  catalog:
-    build:
-      context: .
-      args:
-        SERVICE: catalog
-    environment:
-      DB_PATH: /data/catalog.db
-    volumes:
-      - catalog_data:/data
-
-  order:
-    build:
-      context: .
-      args:
-        SERVICE: order
-    environment:
-      CATALOG_URL: http://catalog:5001
-      DB_PATH: /data/orders.db
-    volumes:
-      - order_data:/data
-    depends_on:
-      - catalog
-
   frontend:
-    build:
-      context: .
-      args:
-        SERVICE: frontend
+    build: {context: ., args: {SERVICE: frontend}}
     environment:
-      CATALOG_URL: http://catalog:5001
-      ORDER_URL: http://order:5002
-    ports:
-      - "127.0.0.1:5100:5000"
-    depends_on:
-      - catalog
-      - order
-
-volumes:
-  catalog_data:
-  order_data:
+      HOST: 0.0.0.0
+      CATALOGS: http://catalog1:5001,http://catalog2:5001
+      ORDERS: http://order1:5002,http://order2:5002
+      CACHE: "${CACHE:-1}"
+    ports: ["127.0.0.1:5100:5000"]
+    depends_on: [catalog1, catalog2, order1, order2]
+  catalog1:
+    build: {context: ., args: {SERVICE: catalog}}
+    environment:
+      HOST: 0.0.0.0
+      FRONT: http://frontend:5000
+      PEER: http://catalog2:5001
+      DB_PATH: /data/catalog.db
+    volumes: ["c1:/data"]
+  order1:
+    build: {context: ., args: {SERVICE: order}}
+    environment:
+      HOST: 0.0.0.0
+      CATALOG_URL: http://catalog1:5001
+      PEER: http://order2:5002
+      DB_PATH: /data/orders.db
+    volumes: ["o1:/data"]
+  catalog2:
+    build: {context: ., args: {SERVICE: catalog}}
+    environment:
+      HOST: 0.0.0.0
+      FRONT: http://frontend:5000
+      PEER: http://catalog1:5001
+      DB_PATH: /data/catalog.db
+    volumes: ["c2:/data"]
+  order2:
+    build: {context: ., args: {SERVICE: order}}
+    environment:
+      HOST: 0.0.0.0
+      CATALOG_URL: http://catalog2:5001
+      PEER: http://order1:5002
+      DB_PATH: /data/orders.db
+    volumes: ["o2:/data"]
+volumes: {c1: {}, c2: {}, o1: {}, o2: {}}
