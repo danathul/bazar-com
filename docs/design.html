@@ -1,0 +1,50 @@
+<!doctype html><meta charset="utf-8"><title>Bazar.com | Lab 2</title>
+<style>
+@page{size:A4;margin:18mm}body{font:16px/1.55 Segoe UI,sans-serif;color:#17344a;background:#eaf1f3;margin:0}section{background:white;max-width:710px;margin:25px auto;padding:48px;break-after:page}b,h2{color:#00766d}h1{font-size:31px;line-height:1.2}pre{background:#edf5f6;padding:12px;font-size:14px;white-space:pre-wrap}td,th{padding:6px;border-bottom:1px solid #ccd;text-align:left}table{width:100%}@media print{section{margin:0;padding:0}body{font-size:14px;background:white}}
+</style>
+<section><b>DISTRIBUTED OPERATING SYSTEMS　 /　 LAB 2　 •　 01</b>
+<h1>Bazar.com • Replicated bookstore</h1>
+<p>The Lab 1 Flask routes and SQLite schemas form the starting point. A single threaded Flask server process at the front accepts clients. Each backend has two running copies with separate database files. Clients use port 5100 exclusively.</p>
+<pre>Client → Frontend + in-memory dictionary
+            ├─ search / info miss / update → Catalog 1 ↔ Catalog 2
+            └─ purchase                    → Order 1   ↔ Order 2
+Order N → Catalog N → Frontend invalidation before writes</pre>
+<h2>Read path</h2>
+<p>GET /info/5 returns the ID, title, price and quantity. On a miss the frontend selects the next catalog replica, saves a successful response by ID and returns it. A hit bypasses HTTP to the backend. Search always goes to a catalog because its results contain only IDs and titles, which the update API cannot change. Separate round-robin counters distribute catalog and order traffic. The X-Replica and X-Cache headers make these decisions visible.</p>
+<h2>Write path</h2>
+<p>POST /purchase/5 selects an order replica. It checks the book and requests a decrement. The catalog starts an immediate SQLite transaction, checks the resulting stock and rejects negative quantities with HTTP 409. Before changing either copy, it waits for the frontend to evict the entry via POST /invalidate/5. It sends the final price and stock to its peer and commits locally after acknowledgement. A direct PATCH follows the same path.</p>
+<p>The order service generates one random integer ID and UTC timestamp for both copies. It sends the complete row to its peer, saves it locally and returns the remaining stock. There is no order cache. Each purchase must execute even if the previous request looked identical.</p></section>
+<section><b>BAZAR.COM　 /　 OPERATIONS　 •　 02</b>
+<h1>Running and checking the system</h1>
+<p>From the extracted project directory on Windows, use Python 3.12 or newer. Keep the first PowerShell window open. Stop the services with Ctrl+C.</p>
+<pre>py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe run.py</pre>
+<p>Local ports 5101–5102 hold catalogs and 5103–5104 hold orders. The launcher creates persistent files in data/. In another PowerShell window, repeat the first lookup, buy once and look up the same ID again.</p>
+<pre>$u = "http://127.0.0.1:5100"
+curl.exe -i "$u/info/5"
+curl.exe -i "$u/info/5"
+curl.exe -X POST "$u/purchase/5"
+curl.exe -i "$u/info/5"
+Invoke-RestMethod "$u/update/5" -Method Patch `
+  -ContentType application/json -Body '{"quantity_change":1}'</pre>
+<p>Expect MISS, HIT, a purchase receipt, then MISS with one fewer copy. On a fresh launch books 5, 6 and 7 start at prices 35, 25 and 18 with stocks 20, 15 and 10. These are example values. For a manual baseline set <code>$env:CACHE="0"</code> before starting. Set it to "1" to enable caching again.</p>
+<h2>Docker and repeatable tests</h2>
+<p>Alternatively, stop the local launcher and run <code>docker compose up --build</code> with Docker Desktop running. Compose uses four independent named volumes. Stop with <code>docker compose down</code>. Docker and the local launcher have independent state.</p>
+<pre>.\.venv\Scripts\python.exe run.py --test</pre>
+<p>The test starts fresh local processes on ports 18500–18504 for each mode. It replaces docs/raw.csv and docs/output.txt. The report records the original run. See docs/lab1 for historical files only.</p></section>
+<section><b>BAZAR.COM　 /　 EXPERIMENTS　 •　 03</b>
+<h1>What did caching save?</h1>
+<p>Windows localhost, five Flask processes, 20 timed requests per cell. The client measured elapsed time with perf_counter. Each cycle queried a warm book, bought one copy, read again, restored stock and changed the price, then read again. OFF ran first. Bars compare means on the same scale.</p>
+<table><tr><th>Operation</th><th>Off (ms)</th><th>On (ms)</th><th>Off / On</th></tr>
+<tr><td>query</td><td>92.462</td><td>37.043</td><td><svg width="150" height="21"><rect width="23.29" height="8" fill="#17344a"/><rect y="11" width="9.33" height="8" fill="#008879"/></svg></td></tr>
+<tr><td>buy</td><td>575.603</td><td>459.748</td><td><svg width="150" height="21"><rect width="145.00" height="8" fill="#17344a"/><rect y="11" width="115.81" height="8" fill="#008879"/></svg></td></tr>
+<tr><td>after buy</td><td>85.873</td><td>62.150</td><td><svg width="150" height="21"><rect width="21.63" height="8" fill="#17344a"/><rect y="11" width="15.66" height="8" fill="#008879"/></svg></td></tr>
+<tr><td>update</td><td>297.710</td><td>241.592</td><td><svg width="150" height="21"><rect width="75.00" height="8" fill="#17344a"/><rect y="11" width="60.86" height="8" fill="#008879"/></svg></td></tr>
+<tr><td>after update</td><td>87.476</td><td>81.020</td><td><svg width="150" height="21"><rect width="22.04" height="8" fill="#17344a"/><rect y="11" width="20.41" height="8" fill="#008879"/></svg></td></tr>
+<tr><td>invalidate</td><td>29.331</td><td>35.937</td><td><svg width="150" height="21"><rect width="7.39" height="8" fill="#17344a"/><rect y="11" width="9.05" height="8" fill="#008879"/></svg></td></tr>
+</table><p>Warm lookup latency fell by 59.94%. The first read after a write still needs a catalog round trip. Both modes send invalidations, so the isolated invalidate row estimates callback cost including HTTP. Buy times include replication and disk writes. Variation in purchase latency cannot be attributed to cache hits.</p>
+<p>In each mode, 14 competing requests for 10 copies produced 10 sales and four HTTP 409 responses. Both catalogs matched row for row, as did both 30-row order histories.</p>
+<h2>Tradeoffs and failure boundaries</h2>
+<p>One frontend process serializes writes to avoid opposing SQLite locks. Reads sharing a lock with a write wait until it finishes. This protects cache fills but limits throughput. Direct backend writes bypass this guarantee. A larger deployment could partition writes by book and assign one leader per partition.</p>
+<p>Peer acknowledgement adds latency. Separate commits cannot guarantee atomic recovery after a crash. A 5xx during a write blocks that book in memory. Reconcile stock and order histories before restarting. Durable transaction IDs, a recovery log and a commit protocol would support safe retries and repair. A bounded LRU cache could limit memory for a larger catalog.</p></section>
